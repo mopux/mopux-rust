@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize, Serializer};
 
-use crate::{Client, Error, Transport};
+use crate::{ApiResponse, Body, Error, Tasks, Transport};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
@@ -82,11 +82,19 @@ pub struct CreatedTask {
     pub id: i64,
 }
 
-pub struct Tasks<'a, T>(pub(crate) &'a Client<T>);
-
 impl<T: Transport> Tasks<'_, T> {
     /// Creates a task with one request. The caller decides how to handle failures.
     pub async fn create(&self, input: &TaskCreate) -> Result<CreatedTask, Error> {
-        self.0.create_task(input).await
+        let response: ApiResponse<CreatedTask> = self
+            .0
+            .request(
+                http::Method::POST,
+                &["tasks"],
+                &[],
+                Body::json(input)?,
+                true,
+            )
+            .await?;
+        Ok(response.data)
     }
 }
