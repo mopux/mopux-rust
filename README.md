@@ -6,6 +6,22 @@ The client covers all 70 REST operations in the OpenAPI contract shared by the P
 
 ## Quick start
 
+The default reqwest transport uses rustls and relies on the application's
+process-wide crypto provider. Install the provider once at application startup,
+before calling `Client::new` or `Client::anonymous`. An application that already
+installs a provider, such as a Laravel Rust app configured to use ring, can use
+that provider directly.
+
+For a standalone application using ring, add
+`rustls = { version = "0.23", default-features = false, features = ["ring"] }`
+to the application's dependencies and run this at startup:
+
+```rust
+rustls::crypto::ring::default_provider()
+    .install_default()
+    .expect("install the TLS provider once at startup");
+```
+
 ```rust
 use mopux_rust::{Client, TaskCreate, TaskPriority};
 

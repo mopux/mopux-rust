@@ -37,6 +37,8 @@ pub enum Error {
     InvalidUrl,
     #[error("invalid Mopux bearer token")]
     InvalidToken,
+    #[error("install a rustls crypto provider before constructing the Mopux client")]
+    MissingTlsProvider,
     #[error("could not initialize the HTTP transport")]
     TransportSetup,
     #[error("could not encode the Mopux request")]
@@ -209,6 +211,10 @@ impl Client<ReqwestTransport> {
     }
 
     fn default_transport() -> Result<ReqwestTransport, Error> {
+        if rustls::crypto::CryptoProvider::get_default().is_none() {
+            return Err(Error::MissingTlsProvider);
+        }
+
         reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .retry(reqwest::retry::never())
